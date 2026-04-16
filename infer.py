@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -180,6 +181,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+
 def resolve_text(args: argparse.Namespace) -> str:
     if args.text is not None:
         return args.text
@@ -216,8 +218,9 @@ def resolve_dtype(dtype_arg: str, device: torch.device) -> torch.dtype:
 
 def load_model(checkpoint: str, device: torch.device, dtype: torch.dtype):
     model = AutoModelForCausalLM.from_pretrained(
-        checkpoint,
+        r"D:\moss_model",
         trust_remote_code=True,
+        local_files_only=True
     )
     model.to(device=device, dtype=dtype)
     model._set_attention_implementation("sdpa")
@@ -310,6 +313,7 @@ def main(argv: Optional[Sequence[str]] = None) -> dict[str, object]:
             torch.cuda.manual_seed_all(args.seed)
 
     model = load_model(args.checkpoint, device=device, dtype=dtype)
+    
     sampling_kwargs = resolve_sampling_kwargs(args)
     raw_text = resolve_text(args)
     raw_prompt_text = resolve_prompt_text(args) or ""

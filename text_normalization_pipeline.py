@@ -97,20 +97,12 @@ class WeTextProcessingManager:
             if self._normalizers is not None:
                 return self._normalizers
 
-            from tn.chinese.normalizer import Normalizer as ZhNormalizer
-            from tn.english.normalizer import Normalizer as EnNormalizer
-
-            logging.getLogger().setLevel(logging.INFO)
+            # 🚀 完全关闭 TN（关键）
             self._normalizers = {
-                "zh": ZhNormalizer(
-                    cache_dir=str(CUSTOM_ZH_WETEXT_CACHE_DIR),
-                    overwrite_cache=False,
-                    remove_interjections=False,
-                    remove_erhua=False,
-                    full_to_half=False,
-                ),
-                "en": EnNormalizer(overwrite_cache=False),
+                "zh": None,
+                "en": None,
             }
+
             return self._normalizers
 
     def normalize(self, *, text: str, prompt_text: str, language: str) -> tuple[str, str]:
@@ -123,8 +115,14 @@ class WeTextProcessingManager:
             if language not in normalizers:
                 raise ValueError(f"Unsupported text normalization language: {language}")
             normalizer = normalizers[language]
-            normalized_text = normalizer.normalize(text) if text else ""
-            normalized_prompt_text = normalizer.normalize(prompt_text) if prompt_text else ""
+            # normalized_text = normalizer.normalize(text) if text else ""
+            # normalized_prompt_text = normalizer.normalize(prompt_text) if prompt_text else ""
+            if normalizer:
+                normalized_text = normalizer.normalize(text) if text else ""
+                normalized_prompt_text = normalizer.normalize(prompt_text) if prompt_text else ""
+            else:
+                normalized_text = text or ""
+                normalized_prompt_text = prompt_text or ""
             return normalized_text, normalized_prompt_text
 
 
